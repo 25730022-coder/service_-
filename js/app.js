@@ -869,8 +869,8 @@
     const was = isFav(id);
     setFav(id, !was);
     refreshFav(id);
-    if (was) toast('즐겨찾기에서 해제했어요.', { label: '실행 취소', action: 'undoFav', id: id });
-    else toast('즐겨찾기에 저장했어요.', { label: '나의 책방 보기', action: 'goMyFav' });
+    if (was) toast('즐겨찾기에서 해제했어요.');
+    else toast('즐겨찾기에 저장했어요.');
   }
   function copyText(text) {
     const done = () => toast('복사했어요.');
