@@ -1166,14 +1166,14 @@
     const isPublic = x.visibility === 'public';
     const visibility = x.srcId || x.from
       ? '<span class="badge">' + esc(x.from || '다른 사용자') + '님의 코스</span>'
-      : '<button type="button" class="saved-vis-toggle" role="switch" aria-checked="' + isPublic + '" aria-label="코스 공개 여부" data-action="toggleVis" data-id="' + esc(x.id) + '"><span class="' + (!isPublic ? 'selected' : '') + '">비공개</span><span class="' + (isPublic ? 'selected' : '') + '">공개</span></button>';
+      : '<button type="button" class="saved-vis-toggle' + (isPublic ? ' is-public' : '') + '" role="switch" aria-checked="' + isPublic + '" aria-label="코스 공개 여부" data-action="toggleVis" data-id="' + esc(x.id) + '"><span class="vis-track" aria-hidden="true"><span class="vis-thumb"></span></span><span class="vis-label">' + (isPublic ? '공개' : '비공개') + '</span></button>';
     const reviewBtn = !getStore(x.bookstoreId) ? ''
       : hasReview(x.bookstoreId)
         ? '<button type="button" class="btn light sm saved-review-btn" disabled>후기 작성 ✓</button>'
         : '<button type="button" class="btn sm saved-review-btn" data-action="reviewFor" data-id="' + x.bookstoreId + '" data-course="' + x.id + '">후기 쓰기</button>';
-    const editIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
+    const editIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15zM13 20h7"/></svg>';
     const deleteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>';
-    const tools = '<div class="saved-course-tools"><button type="button" class="saved-course-icon" aria-label="코스 편집" title="편집" data-action="openCourse" data-id="' + esc(x.id) + '" data-mode="edit">' + editIcon + '</button><button type="button" class="saved-course-icon" aria-label="코스 삭제" title="삭제" data-action="delCourse" data-id="' + esc(x.id) + '">' + deleteIcon + '</button></div>';
+    const tools = '<div class="saved-course-tools"><button type="button" class="saved-course-icon" aria-label="코스 편집" title="편집" data-action="openCourse" data-id="' + esc(x.id) + '" data-mode="edit">' + editIcon + '</button><button type="button" class="saved-course-icon is-danger" aria-label="코스 삭제" title="삭제" data-action="delCourse" data-id="' + esc(x.id) + '">' + deleteIcon + '</button></div>';
     return '<div class="card course-with-thumb">' + courseThumbHTML(x) + '<div class="course-card-content"><div class="home-course-top">' + courseTitleHTML(x) + tools + '</div>' +
       '<p class="home-course-meta">' + courseMeta(x) + '</p><div class="home-course-route"><span class="home-course-route-text">' + esc(routeText(x)) + '</span></div><p class="home-course-meta">' + esc(x.createdAt) + ' 저장</p>' +
       '<div class="card-acts saved-course-actions">' + reviewBtn + visibility + '</div></div></div>';
