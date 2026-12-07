@@ -813,15 +813,15 @@
     const onComments = state.dtab === 'comments';
     /* 위쪽 내용(.detail-main)과 하단 버튼(.sticky)을 나눠서, 탭 내용이 짧아도 버튼은 항상 화면 맨 아래(하단 메뉴 바로 위)에 놓여요 */
     box.innerHTML = '<div class="detail-main">' +
-      '<div class="hero"><span class="hero-letter" aria-hidden="true">' + esc(s.title[0]) + '</span><small>' + esc(s.district) + '</small></div>' +
+      '<div class="hero detail-hero-thumb" style="background-image:url(' + thumbSrc(s) + ')" role="img" aria-label="' + esc(s.title) + ' 썸네일"></div>' +
       '<div class="title-row"><div class="detail-title-with-source"><h2>' + esc(s.title) + '</h2>' + sourceBadge(s) + '</div>' +
-      (me() ? '<button type="button" class="heart" data-action="toggleFav" data-id="' + s.id + '" aria-pressed="' + fav + '" aria-label="즐겨찾기">' + (fav ? '★' : '☆') + '</button>' : '') + '</div>' +
+      '<button type="button" class="heart" data-action="toggleFav" data-id="' + s.id + '" aria-pressed="' + fav + '" aria-label="즐겨찾기">' + (fav ? '★' : '☆') + '</button></div>' +
       '<div class="chips mini">' + chipTags.map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>' +
       '<div class="tabs sm detail-tabs" role="tablist" aria-label="책방 상세 보기">' + dtabs.map((t) =>
         '<button type="button" role="tab" class="' + (state.dtab === t[0] ? 'on' : '') + '" aria-selected="' + (state.dtab === t[0]) + '" data-action="detailTab" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
       '<div role="tabpanel">' + (onComments ? detailCommentsHTML(s) : detailInfoHTML(s)) + '</div></div>' +
-       (me() ? '<div class="sticky"><div class="btn-row"><button type="button" class="btn" data-action="startCourse" data-id="' + s.id + '">코스 만들기</button>' +
-      '<button type="button" class="btn light" data-action="openReviews">후기 작성</button></div></div>' : '');
+      '<div class="sticky"><div class="btn-row"><button type="button" class="btn" data-action="startCourse" data-id="' + s.id + '">코스 만들기</button>' +
+      '<button type="button" class="btn light" data-action="openReviews">후기 작성</button></div></div>';
     $('[data-screen="detail"]').classList.add('has-sticky');
     mountDetailMap(s);
   }
@@ -1111,11 +1111,10 @@
   function myFavHTML() {
     const f = favorites().map(getStore);
     if (!f.length) return '<div class="state"><div class="icon">☆</div><h3>즐겨찾기한 책방이 없어요</h3><p>마음에 드는 책방의 ☆를 눌러 저장해 보세요.</p></div><button type="button" class="btn" data-nav="list">책방 탐색하기</button>';
-    return '<h3 class="section first">즐겨찾기한 책방 ' + f.length + '곳</h3>' +
+    return '<div class="section first fav-section-head"><h3>즐겨찾기한 책방 ' + f.length + '곳</h3><button type="button" class="fav-reset" data-action="clearFavorites" aria-label="즐겨찾기 전체 초기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/></svg>초기화</button></div>' +
       f.map((s) => cardHTML(s, 'openDetail',
-        '<div class="card-acts"><button type="button" class="btn sm" data-action="startCourse" data-id="' + s.id + '">코스 만들기</button>' +
-        '<button type="button" class="btn light sm" data-action="reviewFor" data-id="' + s.id + '">후기 쓰기</button>' +
-        '<button type="button" class="btn light sm" data-action="unfav" data-id="' + s.id + '">해제</button></div>', '', true)).join('');
+        '<div class="card-acts fav-card-actions"><button type="button" class="btn sm saved-review-btn" data-action="startCourse" data-id="' + s.id + '">코스 만들기</button>' +
+        '<button type="button" class="btn light sm saved-review-btn" data-action="reviewFor" data-id="' + s.id + '">후기 쓰기</button></div>', '')).join('');
   }
   function myReviewsHTML() {
     const rs = db.get(KEY.reviews, []).filter((r) => getStore(r.bookstoreId));
@@ -1171,9 +1170,9 @@
       : hasReview(x.bookstoreId)
         ? '<button type="button" class="btn light sm saved-review-btn" disabled>후기 작성 ✓</button>'
         : '<button type="button" class="btn sm saved-review-btn" data-action="reviewFor" data-id="' + x.bookstoreId + '" data-course="' + x.id + '">후기 쓰기</button>';
-    const editIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15zM13 20h7"/></svg>';
+    const editIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
     const deleteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>';
-    const tools = '<div class="saved-course-tools"><button type="button" class="saved-course-icon" aria-label="코스 편집" title="편집" data-action="openCourse" data-id="' + esc(x.id) + '" data-mode="edit">' + editIcon + '</button><button type="button" class="saved-course-icon is-danger" aria-label="코스 삭제" title="삭제" data-action="delCourse" data-id="' + esc(x.id) + '">' + deleteIcon + '</button></div>';
+    const tools = '<div class="saved-course-tools"><button type="button" class="saved-course-icon" aria-label="코스 편집" title="편집" data-action="openCourse" data-id="' + esc(x.id) + '" data-mode="edit">' + editIcon + '</button><button type="button" class="saved-course-icon" aria-label="코스 삭제" title="삭제" data-action="delCourse" data-id="' + esc(x.id) + '">' + deleteIcon + '</button></div>';
     return '<div class="card course-with-thumb">' + courseThumbHTML(x) + '<div class="course-card-content"><div class="home-course-top">' + courseTitleHTML(x) + tools + '</div>' +
       '<p class="home-course-meta">' + courseMeta(x) + '</p><div class="home-course-route"><span class="home-course-route-text">' + esc(routeText(x)) + '</span></div><p class="home-course-meta">' + esc(x.createdAt) + ' 저장</p>' +
       '<div class="card-acts saved-course-actions">' + reviewBtn + visibility + '</div></div></div>';
@@ -1283,7 +1282,7 @@
     return head +
       list.map((x) => {
         const taken = saved.some((c) => c.srcId === x.id);
-        const acts = !me() ? '' : x.mine
+        const acts = x.mine
           ? '<button type="button" class="btn light sm" data-action="toggleVis" data-id="' + x.id + '">비공개로 전환</button>'
           : '<button type="button" class="btn light sm" data-action="takeCourse" data-id="' + x.id + '" aria-pressed="' + taken + '"' + (taken ? ' title="다시 누르면 내 코스에서 빼요"' : '') + '>' + (taken ? '담음 ✓' : '내 코스로 담기') + '</button>' +
             '<button type="button" class="btn light sm" data-action="likeCourse" data-id="' + x.id + '" aria-pressed="' + liked.includes(x.id) + '" aria-label="좋아요">' + (liked.includes(x.id) ? '♥ ' : '♡ ') + cnt(x) + '</button>';
@@ -1320,8 +1319,9 @@
   function renderCourseHub() {
     const box = $('#courseBody');
     if (!needReady(box)) return;
+    if (!me() && state.ctab === 'saved') state.ctab = 'all';
     const saved = db.get(KEY.courses, []);
-    const tabs = me() ? [['all', '전체 코스'], ['saved', '저장한 코스 ' + saved.length]] : [['all', '전체 코스']];
+    const tabs = [['all', '전체 코스'], ['saved', me() ? '저장한 코스 ' + saved.length : '저장한 코스']];
     const body = state.ctab === 'saved'
       ? (saved.length
         ? reviewNudgeHTML() + saved.slice().reverse().map(courseCardHTML).join('')
@@ -1331,7 +1331,7 @@
       '<div class="hub-main"><div class="tabs" role="tablist">' + tabs.map((t) =>
         '<button type="button" role="tab" class="' + (state.ctab === t[0] ? 'on' : '') + '" aria-selected="' + (state.ctab === t[0]) + '" data-action="courseTab" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
       body + '</div>' +
-      (me() ? '<div class="hub-fab"><button type="button" class="btn" data-nav="course-new">＋ 새 코스 만들기</button></div>' : '');
+      '<div class="hub-fab"><button type="button" class="btn" data-nav="course-new">＋ 새 코스 만들기</button></div>';
   }
 
   function startCourse(id) {
@@ -1534,7 +1534,7 @@
       '<p class="para">예상 도보 시간: ' + (st.moveMin ? '약 ' + fmtMin(st.moveMin) + ' (직선거리 기준 추정)' : '표시할 값이 없어요') + '<br>총 소요시간: ' +
       fmtMin(c.readingMinutes + st.walkTotal + (st.moveMin || 0)) + ' (체류 ' + fmtMin(c.readingMinutes + st.walkTotal) + (st.moveMin ? ' + 이동 약 ' + fmtMin(st.moveMin) : '') + ')</p>' +
       (savedView ? '' : visHTML(c)) + mapReviewHTML(c) + '</div>' +
-      (me() ? (savedView ? savedViewButtonsHTML(c) : c.srcId && !c.id ? sharedViewButtonsHTML(c) : saveButtonsHTML(c, true)) : '');
+      (savedView ? savedViewButtonsHTML(c) : c.srcId && !c.id ? sharedViewButtonsHTML(c) : saveButtonsHTML(c, true));
     $('[data-screen="map"]').classList.add('has-sticky');
     mountCourseMap(st.items);
   }
@@ -1991,12 +1991,24 @@
     },
     toggleFav(el) { toggleFav(el.dataset.id); },
     cardFav(el) { toggleFav(el.dataset.id); },
+    clearFavorites() {
+      if (!signedIn()) return;
+      confirmSheet('즐겨찾기 초기화', '즐겨찾기한 책방을 모두 해제할까요?', '초기화', () => {
+        db.set(KEY.fav, []);
+        renderMy();
+        toast('즐겨찾기를 초기화했어요.');
+      });
+    },
     undoFav(el) { setFav(el.dataset.id, true); refreshFav(el.dataset.id); toast('즐겨찾기를 되돌렸어요.'); },
     copyAddr(el) { const s = getStore(el.dataset.id); if (s) copyText(s.address); },
     startCourse(el) { startCourse(el.dataset.id); },
     goMyFav() { state.tab = 'fav'; go('my'); },
     goPopularCourses() { state.ctab = 'all'; state.cf = blankCF(); state.cfPreset = null; state.cfPending = false; state.psort = 'likes'; go('course', { reset: true }); },
-    courseTab(el) { state.ctab = el.dataset.tab; renderCourseHub(); },
+    courseTab(el) {
+      if (el.dataset.tab === 'saved' && !requireMember()) return;
+      state.ctab = el.dataset.tab;
+      renderCourseHub();
+    },
     openCF(el) { openCF(el.dataset.key); },
     applyCF(el) {
       const f = state.cf, key = el.dataset.key, root = $('#sheetBody');
@@ -2164,7 +2176,7 @@
     const el = e.target.closest('[data-action]');
     if (!el) return;
     if (el.closest('#toast')) $('#toast').classList.remove('show');
-    const memberOnlyActions = ['toggleFav','cardFav','undoFav','startCourse','openReviews','reviewFor','pickReviewStore','delReview','likeCourse','takeCourse','saveCourse','saveAsNew','editCourse','moveItem','removeItem','addPlace','chooseAddPlace','chooseStore','setWalkOn','setWalkMin','setReadMin','makeCourse','toggleVis','nudgeOff'];
+    const memberOnlyActions = ['toggleFav','cardFav','clearFavorites','undoFav','startCourse','openReviews','reviewFor','pickReviewStore','delReview','likeCourse','takeCourse','saveCourse','saveAsNew','editCourse','moveItem','removeItem','addPlace','chooseAddPlace','chooseStore','setWalkOn','setWalkMin','setReadMin','makeCourse','toggleVis','nudgeOff'];
     if (memberOnlyActions.includes(el.dataset.action) && !requireMember()) return;
     const fn = actions[el.dataset.action];
     if (fn) fn(el, e);
